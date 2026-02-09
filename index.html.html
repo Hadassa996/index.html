@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Calculadora Técnica de Dobradeira</title>
+    <!-- Tailwind CSS para Estilo (CDN) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Ícones (FontAwesome) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .input-group label { font-size: 0.875rem; font-weight: 500; color: #475569; margin-bottom: 0.5rem; display: block; }
+        .input-field { width: 100%; border: 1px solid #cbd5e1; border-radius: 0.375rem; padding: 0.5rem; font-size: 0.95rem; transition: border-color 0.2s; }
+        .input-field:focus { outline: none; border-color: #2563eb; ring: 2px solid #2563eb; }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen p-4 md:p-8">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header -->
+        <div class="flex items-center gap-3 mb-6">
+            <div class="bg-blue-700 text-white p-3 rounded-lg">
+                <i class="fa-solid fa-calculator text-xl"></i>
+            </div>
+            <div>
+                <h1 class="text-2xl font-bold text-slate-800">Calculadora Técnica de Dobra</h1>
+                <p class="text-sm text-slate-500">Dimensionamento de Força e Seleção de Máquina</p>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            
+            <!-- Coluna de Entradas (Inputs) -->
+            <div class="space-y-4">
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
+                    <h2 class="text-sm font-bold text-slate-400 uppercase tracking-wider mb-4 border-b pb-2">Parâmetros de Entrada</h2>
+                    
+                    <!-- Material -->
+                    <div class="mb-4 input-group">
+                        <label><i class="fa-solid fa-cube mr-1"></i> Material</label>
+                        <select id="material" class="input-field bg-slate-50" onchange="updateCalculations()">
+                            <optgroup label="Aços Comuns">
+                                <option value="32">SAE 1008/1010 (32 kg/mm²)</option>
+                                <option value="42" selected>SAE 1020 (42 kg/mm²)</option>
+                                <option value="45">ASTM A36 (45 kg/mm²)</option>
+                                <option value="60">SAE 1045 (60 kg/mm²)</option>
+                            </optgroup>
+                            <optgroup label="Aço Inoxidável">
+                                <option value="50">Inox AISI 430 (50 kg/mm²)</option>
+                                <option value="72">Inox AISI 304/316 (72 kg/mm²)</option>
+                            </optgroup>
+                            <optgroup label="Não Ferrosos">
+                                <option value="15">Alumínio Puro (15 kg/mm²)</option>
+                                <option value="28">Alumínio Liga (28 kg/mm²)</option>
+                                <option value="22">Cobre (22 kg/mm²)</option>
+                                <option value="40">Latão (40 kg/mm²)</option>
+                                <option value="45">Bronze (45 kg/mm²)</option>
+                            </optgroup>
+                            <optgroup label="Aços Especiais">
+                                <option value="80">Weldox 700 (80 kg/mm²)</option>
+                                <option value="100">Weldox 900 (100 kg/mm²)</option>
+                                <option value="125">Hardox 400/450 (125 kg/mm²)</option>
+                                <option value="160">Hardox 500 (160 kg/mm²)</option>
+                            </optgroup>
+                        </select>
+                    </div>
+
+                    <!-- Bitola Padrão -->
+                    <div class="mb-4 input-group">
+                        <label><i class="fa-solid fa-layer-group mr-1"></i> Bitola Padrão (Opcional)</label>
+                        <select id="gauge" class="input-field bg-slate-50" onchange="selectGauge()">
+                            <option value="" disabled selected>Selecione uma bitola...</option>
+                            <option value="0.45">#26 MSG (0,45mm)</option>
+                            <option value="0.60">#24 MSG (0,60mm)</option>
+                            <option value="0.75">#22 MSG (0,75mm)</option>
+                            <option value="0.90">#20 MSG (0,90mm)</option>
+                            <option value="1.06">#19 MSG (1,06mm)</option>
+                            <option value="1.20">#18 MSG (1,20mm)</option>
+                            <option value="1.50">#16 MSG (1,50mm)</option>
+                            <option value="1.90">#14 MSG (1,90mm)</option>
+                            <option value="2.25">#13 MSG (2,25mm)</option>
+                            <option value="2.65">#12 MSG (2,65mm)</option>
+                            <option value="3.00">#11 MSG (3,00mm)</option>
+                            <option value="3.17">1/8" (3,17mm)</option>
+                            <option value="3.35">#10 MSG (3,35mm)</option>
+                            <option value="4.76">3/16" (4,76mm)</option>
+                            <option value="6.35">1/4" (6,35mm)</option>
+                            <option value="8.00">5/16" (8,00mm)</option>
+                            <option value="9.52">3/8" (9,52mm)</option>
+                            <option value="12.70">1/2" (12,70mm)</option>
+                            <option value="15.88">5/8" (15,88mm)</option>
+                            <option value="19.05">3/4" (19,05mm)</option>
+                            <option value="25.40">1" (25,40mm)</option>
+                        </select>
+                    </div>
+
+                    <!-- Espessura Manual -->
+                    <div class="mb-4 input-group">
+                        <label><i class="fa-solid fa-ruler-vertical mr-1"></i> Espessura Real (mm)</label>
+                        <input type="number" id="thickness" value="3.00" step="0.01" class="input-field font-mono" oninput="updateVRecommendation(); updateCalculations()">
+                    </div>
+
+                    <!-- Comprimento -->
+                    <div class="mb-4 input-group">
+                        <label><i class="fa-solid fa-ruler-horizontal mr-1"></i> Comprimento de Dobra (mm)</label>
+                        <input type="number" id="length" value="2000" class="input-field" oninput="updateCalculations()">
+                    </div>
+
+                    <!-- Abertura V -->
+                    <div class="mb-2 input-group">
+                        <label><i class="fa-solid fa-chevron-down mr-1"></i> Abertura do V (mm)</label>
+                        <div class="flex gap-2">
+                            <input type="number" id="vOpening" value="24" class="input-field" oninput="updateCalculations()">
+                            <div id="vSuggestion" class="text-xs text-slate-400 flex items-center whitespace-nowrap px-2 bg-slate-100 rounded">
+                                Sugerido: 24mm
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Coluna de Resultados -->
+            <div class="space-y-4">
+                
+                <!-- Máquina Ideal -->
+                <div class="bg-slate-800 text-white p-6 rounded-xl shadow-lg border border-slate-700 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 p-4 opacity-10">
+                        <i class="fa-solid fa-robot text-6xl"></i>
+                    </div>
+                    <h2 class="text-xs font-bold text-green-400 uppercase tracking-wider mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-check"></i> Recomendação Ideal (+10%)
+                    </h2>
+                    <div class="text-4xl font-bold mb-1" id="idealMachine">Calculando...</div>
+                    <p class="text-xs text-slate-400">Considera margem de segurança operacional.</p>
+                </div>
+
+                <!-- Máquina Mínima -->
+                <div class="bg-slate-100 text-slate-700 p-4 rounded-xl border border-slate-300">
+                    <h2 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-exclamation"></i> Mínima Necessária (Limite)
+                    </h2>
+                    <div class="text-xl font-bold" id="minMachine">Calculando...</div>
+                </div>
+
+                <!-- Força Calculada -->
+                <div class="bg-blue-50 p-6 rounded-xl border border-blue-200">
+                    <h2 class="text-sm font-bold text-blue-800 uppercase tracking-wider mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-weight-hanging"></i> Força Calculada
+                    </h2>
+                    <div class="flex items-baseline gap-2">
+                        <span class="text-4xl font-bold text-blue-900" id="forceResult">0.0</span>
+                        <span class="text-lg text-blue-700">ton</span>
+                    </div>
+                    <p class="text-xs text-blue-600 mt-1 font-mono" id="tonPerMeter">0.0 ton/metro</p>
+                </div>
+
+                <!-- Detalhes Técnicos -->
+                <div class="grid grid-cols-2 gap-4">
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="text-xs font-bold text-slate-400 uppercase mb-1">Raio Interno (Ri)</h3>
+                        <div class="text-xl font-bold text-slate-800" id="radiusResult">0.0 mm</div>
+                        <p class="text-[10px] text-slate-400">Aprox. V / 6</p>
+                    </div>
+                    <div class="bg-white p-4 rounded-xl shadow-sm border border-slate-200">
+                        <h3 class="text-xs font-bold text-slate-400 uppercase mb-1">Aba Mínima</h3>
+                        <div class="text-xl font-bold text-slate-800" id="flangeResult">0.0 mm</div>
+                        <p class="text-[10px] text-slate-400">Aprox. V x 0.7</p>
+                    </div>
+                </div>
+
+                <!-- Alerta Hardox -->
+                <div id="hardoxAlert" class="hidden bg-amber-50 border border-amber-200 p-3 rounded-lg flex gap-3 items-start">
+                    <i class="fa-solid fa-triangle-exclamation text-amber-600 mt-1"></i>
+                    <div class="text-xs text-amber-800">
+                        <strong>Atenção (Aço Alta Resistência):</strong> O retorno elástico (springback) é severo. Certifique-se de que o raio do punção é adequado para evitar trincas.
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Dados Padrão
+        const standardTonnages = [10, 20, 40, 60, 80, 100, 125, 135, 160, 175, 200, 220, 250, 300, 350, 400, 500, 600, 800, 1000];
+        const standardLengths = [600, 1000, 1200, 1600, 2000, 2500, 3200, 4100, 6000, 8000, 12000];
+
+        function selectGauge() {
+            const gaugeSelect = document.getElementById('gauge');
+            const thicknessInput = document.getElementById('thickness');
+            if (gaugeSelect.value) {
+                thicknessInput.value = gaugeSelect.value;
+                updateVRecommendation();
+                updateCalculations();
+            }
+        }
+
+        function updateVRecommendation() {
+            const thickness = parseFloat(document.getElementById('thickness').value) || 0;
+            const material = parseInt(document.getElementById('material').value);
+            const vInput = document.getElementById('vOpening');
+            const vSuggestion = document.getElementById('vSuggestion');
+            
+            let factor = 8;
+            let isHard = material >= 80;
+
+            if (isHard) {
+                factor = 12;
+            } else {
+                if (thickness < 2.6) factor = 6;
+                else if (thickness < 10) factor = 8;
+                else factor = 10;
+            }
+
+            const suggestedV = Math.round(thickness * factor);
+            
+            // Atualiza visualmente a sugestão
+            vSuggestion.innerText = `Sugerido: ${suggestedV}mm (${factor}x)`;
+            
+            // Atualiza o valor do input automaticamente (comportamento padrão desejado em calculadoras rápidas)
+            // Se o usuário quiser mudar, ele muda depois.
+            vInput.value = suggestedV;
+        }
+
+        function updateCalculations() {
+            // 1. Obter Valores
+            const thickness = parseFloat(document.getElementById('thickness').value) || 0;
+            const length = parseFloat(document.getElementById('length').value) || 0;
+            const materialSigma = parseInt(document.getElementById('material').value);
+            const vOpening = parseFloat(document.getElementById('vOpening').value) || 1;
+
+            // 2. Cálculos Físicos
+            // F = (1.42 * L * Sigma * T^2) / (1000 * V)
+            const force = (1.42 * length * materialSigma * Math.pow(thickness, 2)) / (1000 * vOpening);
+            const radius = vOpening / 6;
+            const minFlange = vOpening * 0.7;
+            const tonPerMeter = force / (length / 1000);
+
+            // 3. Lógica de Máquina
+            // Encontrar comprimento padrão >= comprimento input
+            let recLength = standardLengths.find(l => l >= length);
+            
+            // Máquina Mínima
+            let minTonnage = standardTonnages.find(t => t >= force);
+            
+            // Máquina Ideal (+10%)
+            let idealForce = force * 1.10;
+            let idealTonnage = standardTonnages.find(t => t >= idealForce);
+
+            // 4. Renderizar Resultados
+            document.getElementById('forceResult').innerText = force.toFixed(1);
+            document.getElementById('tonPerMeter').innerText = isFinite(tonPerMeter) ? `${tonPerMeter.toFixed(1)} ton/metro` : '0.0 ton/metro';
+            document.getElementById('radiusResult').innerText = `${radius.toFixed(1)} mm`;
+            document.getElementById('flangeResult').innerText = `${minFlange.toFixed(1)} mm`;
+
+            // Renderizar Máquinas
+            const minMachineEl = document.getElementById('minMachine');
+            const idealMachineEl = document.getElementById('idealMachine');
+
+            if (recLength && minTonnage) {
+                minMachineEl.innerText = `${minTonnage}T / ${recLength}mm`;
+            } else {
+                if (!recLength) minMachineEl.innerText = "Comp. > 12m (Sob Consulta)";
+                else if (!minTonnage) minMachineEl.innerText = "Força > 1000T (Sob Consulta)";
+            }
+
+            if (recLength && idealTonnage) {
+                idealMachineEl.innerText = `${idealTonnage}T / ${recLength}mm`;
+            } else {
+                if (!recLength) idealMachineEl.innerText = "Sob Consulta";
+                else if (!idealTonnage) idealMachineEl.innerText = "Sob Consulta";
+            }
+
+            // Alerta Hardox
+            const hardoxAlert = document.getElementById('hardoxAlert');
+            if (materialSigma >= 80) {
+                hardoxAlert.classList.remove('hidden');
+            } else {
+                hardoxAlert.classList.add('hidden');
+            }
+        }
+
+        // Inicializar
+        window.onload = function() {
+            updateVRecommendation();
+            updateCalculations();
+        };
+    </script>
+</body>
+<script>
+    document.addEventListener('contextmenu', event => event.preventDefault());
+</script>
+</html>
